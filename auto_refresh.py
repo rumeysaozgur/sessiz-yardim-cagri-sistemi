@@ -3,6 +3,7 @@ import streamlit as st
 from pathlib import Path
 
 from database_manager import get_all_calls
+from alarm_manager import AlarmManager
 
 
 RECORDINGS_PATH = (
@@ -10,6 +11,39 @@ RECORDINGS_PATH = (
 )
 
 REFRESH_INTERVAL = 3
+
+
+@st.cache_resource
+def get_alarm_manager():
+    return AlarmManager()
+
+
+def update_alarm(calls):
+
+    waiting_calls = sum(
+        1 for call in calls
+        if call[5] == "Bekliyor"
+    )
+
+    try:
+
+        alarm = get_alarm_manager()
+
+        alarm.set_enabled(
+            st.session_state.get(
+                "sound_enabled", True
+            )
+        )
+
+        alarm.update(waiting_calls)
+
+        return True
+
+    except Exception as error:
+
+        print(f"Alarm sistemi hatasi: {error}")
+
+        return False
 
 
 def get_system_snapshot(calls=None):
@@ -37,12 +71,22 @@ def monitor_system():
 
     try:
 
-        current_snapshot = get_system_snapshot()
+        calls = get_all_calls()
+
+        current_snapshot = get_system_snapshot(calls)
 
     except Exception:
 
-        st.error("● Bağlantı hatası")
+        try:
+            get_alarm_manager().stop_alarm()
+        except Exception:
+            pass
+
+        st.error("Veritabani baglanti hatasi")
         return
+
+    # Sesli alarmi kontrol et
+    alarm_ok = update_alarm(calls)
 
     previous_snapshot = st.session_state.get(
         "system_snapshot"
@@ -84,3 +128,6 @@ def monitor_system():
         """,
         unsafe_allow_html=True
     )
+
+    if not alarm_ok:
+        st.warning("Sesli bildirim sistemi kullanilamiyor.")

@@ -81,6 +81,11 @@ with st.sidebar:
 
     st.divider()
 
+    st.toggle(
+    "🔊 Sesli bildirimler",
+    value=True,
+    key="sound_enabled"
+)
     monitor_system()
 
     st.info("Demo Modu")
