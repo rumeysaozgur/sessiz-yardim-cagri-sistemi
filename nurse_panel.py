@@ -1,4 +1,5 @@
 
+from statistics_panel import show_statistics
 from call_history import (
     filter_calls,
     get_rooms,
@@ -579,25 +580,8 @@ elif page == "Çağrı Geçmişi":
 
 # Istatistikler
 elif page == "İstatistikler":
-
-    st.title("Sistem İstatistikleri")
-
-    col1, col2 = st.columns(2)
-
-    col1.metric("Toplam Çağrı", total_calls)
-    col2.metric("Bekleyen Çağrı", waiting_calls)
-
-    col3, col4 = st.columns(2)
-
-    col3.metric("Yanıtlanan", answered_calls)
-    col4.metric("Tamamlanan", completed_calls)
-
-    st.divider()
-
-    st.info(
-        "Ayrıntılı grafikler sonraki aşamada eklenecek."
-    )
-
+    
+    show_statistics()
 
 st.divider()
 
